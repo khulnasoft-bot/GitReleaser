@@ -1,0 +1,13 @@
+packages:
+  - .
+engineStrict: true
+saveExact: true
+allowBuilds:
+  unrs-resolver: false
+minimumReleaseAgeExclude:
+  - '@cspell/cspell-bundled-dicts@10.6.0'
+  - '@cspell/cspell-worker@10.6.0'
+  - cspell-dictionary@10.6.0
+  - cspell-lib@10.6.0
+  - cspell-trie-lib@10.6.0
+  - cspell@10.6.0

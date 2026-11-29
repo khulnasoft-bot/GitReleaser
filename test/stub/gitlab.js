@@ -1,44 +1,90 @@
-import nock from 'nock';
+const getProjectId = ({ projectId, group, owner, project }) =>
+  String(projectId ?? [group, owner, project].filter(Boolean).join('%2F'));
 
-export let interceptUser = ({ host = 'https://gitlab.com', owner = 'user' } = {}, options) =>
-  nock(host, options).get('/api/v4/user').reply(200, { id: 1, username: owner });
+export const interceptMembers = (server, { owner = 'emma' } = {}) => {
+  server.get(`/projects/john%2Frepo/members/all/1`, { status: 200, username: owner });
+};
 
-export let interceptCollaborator = (
-  { host = 'https://gitlab.com', owner = 'user', project = 'repo', group, userId = 1 } = {},
-  options
+export const interceptUser = (server, { owner = 'user' } = {}, options = {}) => {
+  server.get({ url: '/user', ...options }, { status: 200, body: { id: 1, username: owner } });
+};
+
+export const interceptCollaborator = (
+  server,
+  { owner = 'user', project = 'repo', group, projectId, userId = 1 } = {},
+  options = {}
 ) =>
-  nock(host, options)
-    .get(`/api/v4/projects/${group ? `${group}%2F` : ''}${owner}%2F${project}/members/all/${userId}`)
-    .reply(200, { id: userId, username: owner, access_level: 30 });
+  server.get(
+    {
+      url: `/projects/${getProjectId({ projectId, group, owner, project })}/members/all/${userId}`,
+      ...options
+    },
+    {
+      status: 200,
+      body: { id: userId, username: owner, access_level: 30 }
+    }
+  );
 
-export let interceptPublish = ({ host = 'https://gitlab.com', owner = 'user', project = 'repo', body } = {}, options) =>
-  nock(host, options).post(`/api/v4/projects/${owner}%2F${project}/releases`, body).reply(200, {});
+export const interceptPublish = (server, { owner = 'user', project = 'repo', projectId, body } = {}) =>
+  server.post(
+    { url: `/projects/${getProjectId({ projectId, owner, project })}/releases`, body },
+    {
+      status: 200,
+      body: {
+        _links: {
+          self: `https://gitlab.com/${owner}/${project}/-/releases/${body?.tag_name ?? '1.0.0'}`
+        }
+      }
+    }
+  );
 
-export let interceptMilestones = (
-  { host = 'https://gitlab.com', owner = 'user', project = 'repo', query = {}, milestones = [] } = {},
-  options
-) =>
-  nock(host, options)
-    .get(`/api/v4/projects/${owner}%2F${project}/milestones`)
-    .query(
-      Object.assign(
-        {
-          include_parent_milestones: true
-        },
-        query
-      )
-    )
-    .reply(200, JSON.stringify(milestones));
+export const interceptMilestones = (server, { owner = 'user', project = 'repo', query = {}, milestones = [] } = {}) =>
+  server.get(
+    {
+      url: `/projects/${owner}%2F${project}/milestones`,
+      query: {
+        include_parent_milestones: 'true',
+        ...query
+      }
+    },
+    {
+      status: 200,
+      body: milestones
+    }
+  );
 
-export let interceptAsset = ({ host = 'https://gitlab.com', owner = 'user', project = 'repo' } = {}) =>
-  nock(host)
-    .post(`/api/v4/projects/${owner}%2F${project}/uploads`)
-    .query(true)
-    .reply(200, function (_, requestBody) {
-      const [, name] = requestBody.match(/filename="([^"]+)/);
+export const interceptAsset = (server, { owner = 'user', project = 'repo', projectId } = {}) =>
+  server.post(
+    {
+      url: `/projects/${getProjectId({ projectId, owner, project })}/uploads`
+    },
+    async request => {
+      const formData = await request.formData();
+      const { name } = formData.get('file');
       return {
-        alt: name,
-        url: `/uploads/7e8bec1fe27cc46a4bc6a91b9e82a07c/${name}`,
-        markdown: `[${name}](/uploads/7e8bec1fe27cc46a4bc6a91b9e82a07c/${name})`
+        status: 200,
+        body: {
+          alt: name,
+          url: `/uploads/7e8bec1fe27cc46a4bc6a91b9e82a07c/${name}`,
+          full_path: `/-/project/1234/uploads/7e8bec1fe27cc46a4bc6a91b9e82a07c/${name}`,
+          markdown: `[${name}](/uploads/7e8bec1fe27cc46a4bc6a91b9e82a07c/${name})`,
+          _links: {
+            self: `https://gitlab.com/${owner}/${project}/-/releases/${name}`
+          }
+        }
       };
-    });
+    }
+  );
+
+export const interceptAssetGeneric = (server, { owner = 'user', project = 'repo' } = {}) =>
+  server.put(
+    {
+      url: `/projects/${owner}%2F${project}/packages/generic/release-git/2.0.1/file-v2.0.1.txt`
+    },
+    {
+      status: 200,
+      body: {
+        message: '201 Created'
+      }
+    }
+  );

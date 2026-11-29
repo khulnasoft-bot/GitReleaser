@@ -1,5 +1,5 @@
-import test from 'ava';
-import sinon from 'sinon';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import Prompt from '../lib/prompt.js';
 import Config from '../lib/config.js';
 import git from '../lib/plugin/git/prompts.js';
@@ -10,39 +10,28 @@ import { factory } from './util/index.js';
 
 const prompts = { git, github, gitlab, npm };
 
-const yes = ([options]) => Promise.resolve({ [options.name]: true });
-const no = ([options]) => Promise.resolve({ [options.name]: false });
-
-test.beforeEach(t => {
-  t.context.getInquirer = stub => ({
-    prompt: stub
-  });
-});
+const yes = () => Promise.resolve(true);
+const no = () => Promise.resolve(false);
 
 test('should not create prompt if disabled', async t => {
-  const task = sinon.spy();
-  const stub = sinon.stub().callsFake(yes);
-  const inquirer = t.context.getInquirer(stub);
-  const prompt = factory(Prompt, { container: { inquirer } });
+  const task = t.mock.fn();
+  const createPrompt = t.mock.fn(yes);
+  const prompt = await factory(Prompt, { container: { createPrompt } });
   prompt.register(prompts.git);
   await prompt.show({ enabled: false, prompt: 'push', task });
-  t.is(stub.callCount, 0);
-  t.is(task.callCount, 0);
+  assert.equal(createPrompt.mock.callCount(), 0);
+  assert.equal(task.mock.callCount(), 0);
 });
 
 test('should create prompt', async t => {
-  const stub = sinon.stub().callsFake(yes);
-  const inquirer = t.context.getInquirer(stub);
-  const prompt = factory(Prompt, { container: { inquirer } });
+  const createPrompt = t.mock.fn(yes);
+  const prompt = await factory(Prompt, { container: { createPrompt } });
   prompt.register(prompts.git);
   await prompt.show({ prompt: 'push' });
-  t.is(stub.callCount, 1);
-  t.deepEqual(stub.firstCall.args[0][0], {
-    type: 'confirm',
+  assert.equal(createPrompt.mock.callCount(), 1);
+  assert.equal(createPrompt.mock.calls[0].arguments[0], 'confirm');
+  assert.deepEqual(createPrompt.mock.calls[0].arguments[1], {
     message: 'Push?',
-    name: 'push',
-    choices: false,
-    transformer: false,
     default: true
   });
 });
@@ -57,41 +46,39 @@ test('should create prompt', async t => {
   ['npm', 'otp', 'Please enter OTP for npm:']
 ].map(async ([namespace, prompt, message]) => {
   test(`should create prompt and render template message (${namespace}.${prompt})`, async t => {
-    const stub = sinon.stub().callsFake(yes);
+    const createPrompt = t.mock.fn(yes);
     const config = new Config({
       isPreRelease: true,
       git: { tagName: 'v${version}' },
-      npm: { name: 'my-pkg', tag: 'next' }
+      npm: { name: 'my-pkg', tag: 'next', stage: false }
     });
+    await config.init();
     config.setContext({ version: '1.0.0', tagName: '1.0.0' });
-    const inquirer = t.context.getInquirer(stub);
-    const p = factory(Prompt, { container: { inquirer } });
+    const p = await factory(Prompt, { container: { createPrompt } });
     p.register(prompts[namespace], namespace);
     await p.show({ namespace, prompt, context: config.getContext() });
-    t.is(stub.callCount, 1);
-    t.is(stub.firstCall.args[0][0].message, message);
+    assert.equal(createPrompt.mock.callCount(), 1);
+    assert.equal(createPrompt.mock.calls[0].arguments[1].message, message);
   });
 });
 
 test('should execute task after positive answer', async t => {
-  const task = sinon.spy();
-  const stub = sinon.stub().callsFake(yes);
-  const inquirer = t.context.getInquirer(stub);
-  const prompt = factory(Prompt, { container: { inquirer } });
+  const task = t.mock.fn();
+  const createPrompt = t.mock.fn(yes);
+  const prompt = await factory(Prompt, { container: { createPrompt } });
   prompt.register(prompts.git);
   await prompt.show({ prompt: 'push', task });
-  t.is(stub.callCount, 1);
-  t.is(task.callCount, 1);
-  t.is(task.firstCall.args[0], true);
+  assert.equal(createPrompt.mock.callCount(), 1);
+  assert.equal(task.mock.callCount(), 1);
+  assert.equal(task.mock.calls[0].arguments[0], true);
 });
 
 test('should not execute task after negative answer', async t => {
-  const task = sinon.spy();
-  const stub = sinon.stub().callsFake(no);
-  const inquirer = t.context.getInquirer(stub);
-  const prompt = factory(Prompt, { container: { inquirer } });
+  const task = t.mock.fn();
+  const createPrompt = t.mock.fn(no);
+  const prompt = await factory(Prompt, { container: { createPrompt } });
   prompt.register(prompts.git);
   await prompt.show({ prompt: 'push', task });
-  t.is(stub.callCount, 1);
-  t.is(task.callCount, 0);
+  assert.equal(createPrompt.mock.callCount(), 1);
+  assert.equal(task.mock.callCount(), 0);
 });

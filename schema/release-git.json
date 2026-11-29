@@ -88,6 +88,10 @@
         "type": "boolean",
         "default": false
       }
+    },
+    "quiet": {
+      "type": "boolean",
+      "default": false
     }
   }
 }

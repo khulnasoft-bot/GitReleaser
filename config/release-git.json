@@ -63,6 +63,8 @@
     "tokenRef": "GITLAB_TOKEN",
     "tokenHeader": "Private-Token",
     "certificateAuthorityFile": null,
+    "secure": true,
+    "proxy": false,
     "assets": null,
     "origin": null,
     "skipChecks": false

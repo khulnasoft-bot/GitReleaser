@@ -51,6 +51,11 @@
       "default": "CI_SERVER_TLS_CA_FILE"
     },
     "secure": {
+      "type": "boolean",
+      "default": true
+    },
+    "proxy": {
+      "type": "boolean",
       "default": false
     },
     "assets": {

@@ -69,6 +69,10 @@
       "type": "string",
       "default": null
     },
+    "tagName": {
+      "type": "string",
+      "default": null
+    },
     "getLatestTagFromAllRefs": {
       "type": "boolean",
       "default": false

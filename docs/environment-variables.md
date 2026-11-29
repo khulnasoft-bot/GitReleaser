@@ -6,7 +6,7 @@ For GitHub or GitLab releases, make sure the token is available as an environmen
 export GITHUB_TOKEN="f941e0..."
 ```
 
-In macOS or Linux, this can be added to e.g. `~/.profile`, so it's available everytime the shell is used.
+In macOS or Linux, this can be added to e.g. `~/.profile`, so it's available every time the shell is used.
 
 ## dotenv
 
@@ -37,7 +37,7 @@ Prefix the release-git script like so:
 
 ## Read from input
 
-Not used often, but this script asks for the token everytime a `npm run release` is invoked:
+Not used often, but this script asks for the token every time a `npm run release` is invoked:
 
 ```json
 {
@@ -53,7 +53,7 @@ Not used often, but this script asks for the token everytime a `npm run release`
 - Do not check the `.env` file into the Git repository (add it to `.gitignore`). A convention is to use a `.env.example`
   file with dummy values and add this to the repository.
 - Do not put the actual token in the release-git configuration. It will be read from the `GITHUB_TOKEN` environment
-  variable. To use something different, use e.g. `github.tokenRef="RELEASE_GIT_GITHUB_TOKEN"` (or `gitlab.tokenRef`).
+  variable. To use something different, use e.g. `github.tokenRef="RELEASE_IT_GITHUB_TOKEN"` (or `gitlab.tokenRef`).
 
 All of the above is the same for `GITLAB_TOKEN`.
 

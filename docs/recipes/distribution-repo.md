@@ -4,7 +4,7 @@ Some projects use a distribution repository. Generated files (such as compiled a
 distributed to a separate repository. Or to a separate branch, such as a `gh-pages`. Some examples include [shim
 repositories][1] and a separate [packaged Angular.js repository][2] for distribution on npm and Bower.
 
-The `dist.repo` setting is deprecated since [v9.8.0][3], and removed in v10. However, publishing a seperate distribution
+The `dist.repo` setting is deprecated since [v9.8.0][3], and removed in v10. However, publishing a separate distribution
 can still be achieved. There are many solutions to this, here are some basic examples for inspiration.
 
 ## Separate distribution repo
@@ -65,5 +65,5 @@ A single repository, with e.g. a `dist` or `gh-pages` branch. In `package.json`:
 
 [1]: https://github.com/components
 [2]: https://github.com/angular/bower-angular
-
+[3]: https://github.com/release-git/release-git/releases/tag/9.8.0
 [4]: https://docs.npmjs.com/cli/version.html

@@ -219,8 +219,8 @@ Provide the name of the package being released.
 
 #### getLatestVersion() → SemVer
 
-Implement `getLatestVersion` and return the latest version prior to the current release, so release-git can determine
-the next version.
+Implement `getLatestVersion` and return the latest version prior to the current release, so release-git can determine the
+next version.
 
 #### getInitialOptions(options, pluginName) → Object
 
@@ -359,9 +359,9 @@ something is used throughout the release process. This allows a plugin to be ahe
 
 After this, the `beforeBump`, `bump` and `beforeRelease` methods are executed for each plugin in the same order.
 
-And finally, for `release` and `afterRelease` the order is reversed, so that tasks can be executed after release-git
-core plugins are done. Examples include to trigger deployment hooks, or send a notification to indicate a successfull
-release or deployment.
+And finally, for `release` and `afterRelease` the order is reversed, so that tasks can be executed after release-git core
+plugins are done. Examples include to trigger deployment hooks, or send a notification to indicate a successful release
+or deployment.
 
 Here's an example:
 
@@ -392,7 +392,7 @@ Here's an example:
 [12]: #getter-methods
 [13]: #helper-methods
 [14]: #execution-order
-[15]: #step
+[15]: #thisstep--promise
 [16]: https://github.com/SBoudrias/Inquirer.js
 [17]: https://github.com/SBoudrias/Inquirer.js/#objects
 [18]: ../config/release-git.json

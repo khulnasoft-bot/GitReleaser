@@ -7,6 +7,23 @@ With a `package.json` in the current directory, release-git will let `npm` bump 
 - If `package.json` should be ignored, its version should not be bumped, and nothing should be published to npm, use
   `--no-npm` or `"npm": false` in the release-git configuration.
 
+## Configuration options
+
+| Option                      | Description                                                                          |
+| :-------------------------- | :----------------------------------------------------------------------------------- |
+| `npm.publish`               | Set to `false` to skip the npm publish step                                          |
+| `npm.stage`                 | Submit to the staging queue (`stage publish`) for later 2FA approval (npm, pnpm)     |
+| `npm.publishPath`           | Publish only a specific folder (e.g. `dist`)                                         |
+| `npm.publishArgs`           | In case extra arguments should be provided to npm for the publish operation          |
+| `npm.publishPackageManager` | Use `pnpm` or `bun` to publish (default: `npm`)                                      |
+| `npm.tag`                   | Use e.g. `npm.tag=beta` to tag the package in the npm repository                     |
+| `npm.otp`                   | The one-time password (OTP) can be provided from the command line (`npm.otp=123456`) |
+| `npm.ignoreVersion`         | When set to `true`, ignore the `version` from `package.json`                         |
+| `npm.allowSameVersion`      | Allow new version to be the same value as the current version                        |
+| `npm.versionArgs`           | In case extra arguments should be provided to npm for the versioning operation       |
+| `npm.skipChecks`            | Skip checks on whether the npm registry is up and the user permissions               |
+| `npm.timeout`               | Timeout duration to wait for a response from the npm registry                        |
+
 ## Prerequisite checks
 
 To prevent issues later in the process, release-git first checks whether the npm registry is up, the user is
@@ -16,6 +33,14 @@ Some instances of npm registries, such as Nexus, do not support `npm ping`, `npm
 error is a `E400` or `E404`, release-git will give a warning but continue.
 
 To skip these checks, use `npm.skipChecks`.
+
+When publishing is enabled and credentials are missing or expired, interactive releases automatically run `npm login`
+for the publishing registry, recheck authentication, and continue. Publishing may still require 2FA.
+
+Automatic login is disabled in CI, dry runs, or without a terminal.
+
+Put expensive validation hooks such as linting and tests in `after:init` to run them after authentication checks.
+Hooks in `before:init` run before these checks.
 
 ## Skip publish
 
@@ -113,11 +138,15 @@ each `npm` command.
 
 ## Two-factor authentication
 
-In case two-factor authentication (2FA) is enabled for the package, release-git will ask for the one-time password
-(OTP).
+In case two-factor authentication (2FA) is enabled for the package, release-git will ask for the one-time password (OTP).
 
 The OTP can be provided from the command line (`--npm.otp=123456`). However, providing the OTP without a prompt
 basically defeats the purpose of 2FA (also, the OTP expires after a short period).
+
+With a **security key / passkey (WebAuthn)** there is no one-time password; npm opens a browser/device approval when you
+publish. release-git runs `npm publish` on an inherited terminal so this works in interactive runs (including
+`--only-version`). For CI or non-interactive publishing, use [staged publishing][3], which defers the 2FA approval to
+`npm stage approve`.
 
 ## Publish path
 
@@ -143,28 +172,124 @@ version. This option may become deprecated, it is recommended to use `versionArg
 
 ## Monorepos
 
-Monorepos do not require extra configuration, but release-git handles only one package at a time. Also see how [Git
-steps can be skipped][3]. This is useful if, for instance, tagging the Git repo should be skipped.
+Monorepos do not require extra configuration, but release-git handles only one package at a time. Also see how [Git steps
+can be skipped][4]. This is useful if, for instance, tagging the Git repo should be skipped.
 
-To bump multiple `package.json` files in a monorepo to the same version, use the [@release-git/bumper][4] plugin.
+To bump multiple `package.json` files in a monorepo to the same version, use the [@release-git/bumper][5] plugin.
 
-Also see this [monorepo recipe][5].
+Also see this [monorepo recipe][6].
 
-For Yarn workspaces, see the [release-git-yarn-workspaces][6] plugin.
+For Yarn workspaces, see the [release-git-yarn-workspaces][7] plugin.
+
+## Trusted Publishing (OIDC)
+
+npm's [Trusted Publishing][8] uses OpenID Connect (OIDC) for secure, token-free publishing from CI/CD. This eliminates
+long-lived tokens and automatically generates provenance attestations.
+
+Note that none of these steps are optional.
+
+### Step 1: configure npmjs.com
+
+1. Log into npmjs.com
+2. Navigate to your package's "Settings" tab
+3. Click the button under **Select your publisher** and fill out the form.
+
+### Step 2: configure `release-git`
+
+When using Trusted Publishing, you **must** configure release-git to **skip npm authentication checks** (see [#1244][9]):
+
+```json
+{
+  "npm": {
+    "skipChecks": true
+  }
+}
+```
+
+### Step 3: configure your publishing workflow
+
+You'll need to
+
+- add `id-token: write` and
+- remove your `NODE_AUTH_TOKEN`
+- add a step to upgrade `npm` to at least v11.5.1
+
+```yaml
+# GitHub Actions example
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # For git operations
+      id-token: write # < REQUIRED FOR OIDC
+
+    steps:
+      - uses: actions/checkout
+      - uses: actions/setup-node
+        with:
+          node-version: 'lts/*'
+          registry-url: 'https://registry.npmjs.org'
+
+      # OIDC requires npm v11.5.1 or later
+      # Ensure the bundled npm version is recent enough:
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npx release-git --ci
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Delete your NPM_TOKEN/NODE_AUTH_TOKEN -- you don't need it!
+```
+
+## Staged publishing
+
+npm's [staged publishing][10] adds a human approval step before a version goes live. Instead of publishing directly,
+release-git submits the tarball to a stage queue. A maintainer then reviews and approves it with 2FA (from the CLI or
+npmjs.com) before it becomes installable.
+
+```json
+{
+  "npm": {
+    "stage": true
+  }
+}
+```
+
+release-git then runs `npm stage publish` (or `pnpm stage publish`) instead of a direct publish. Submitting to the stage
+does **not** require 2FA (so it works non-interactively from CI); the 2FA "proof of presence" happens at approval.
+release-git will not prompt for an OTP, and the package is **not** live when release-git finishes. Approve it afterwards:
+
+```
+npm stage list                # find the staged version
+npm stage view <stage-id>     # inspect it
+npm stage approve <stage-id>  # publish it (prompts for 2FA)
+# or reject it:  npm stage reject <stage-id>
+```
+
+Staged packages can also be reviewed and approved from the "Staged" tab on npmjs.com.
+
+- Supported by npm (CLI v11.15.0+) and pnpm (v11.3.0+), on Node v22.14.0+.
+- It composes with the other options (`tag`, `publishPath`, `publishArgs`, scoped/private registries).
+- A [trusted publisher][11] can be set to **stage-only**, accepting `npm stage publish` and rejecting `npm publish`, so
+  CI publishes also require approval.
 
 ## Miscellaneous
 
-- When `npm version` fails, the release is aborted (except when using [`--no-increment`][7]).
-- Learn how to [authenticate and publish from a CI/CD environment][8].
+- When `npm version` fails, the release is aborted (except when using [`--no-increment`][12]).
+- Learn how to [authenticate and publish from a CI/CD environment][13].
 - The `"private": true` setting in package.json will be respected, and `release-git` will skip this step.
-- Getting an `ENEEDAUTH` error while a manual `npm publish` works? Please see [#95][9].
+- Getting an `ENEEDAUTH` error while a manual `npm publish` works? Please see [#95][14].
 
 [1]: https://docs.npmjs.com/about-scopes
 [2]: https://registry.npmjs.org
-[3]: #skip-git-steps
-[4]: https://github.com/release-git/bumper
-[5]: ./recipes/monorepo.md
-[6]: https://github.com/release-git-plugins/workspaces
-[7]: ../README.md#update-or-re-run-existing-releases
-[8]: ./ci.md#npm
-[9]: https://github.com/release-git/release-git/issues/95#issuecomment-344919384
+[3]: #staged-publishing
+[4]: ./git.md#skip-git-steps
+[5]: https://github.com/release-git/bumper
+[6]: ./recipes/monorepo.md
+[7]: https://github.com/release-git-plugins/workspaces
+[8]: https://docs.npmjs.com/trusted-publishers
+[9]: https://github.com/release-git/release-git/issues/1244#issuecomment-3217898680
+[10]: https://docs.npmjs.com/staged-publishing
+[11]: #trusted-publishing-oidc
+[12]: ../README.md#update-or-re-run-existing-releases
+[13]: ./ci.md#npm
+[14]: https://github.com/release-git/release-git/issues/95#issuecomment-344919384

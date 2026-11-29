@@ -32,16 +32,13 @@ iterator has a `{{#if @first}}` block to only show commits within the unreleased
 {{#each releases}}
   {{#if @first}}
     {{#each merges}}
-      -
-      {{{message}}}{{#if href}} [`#{{id}}`]({{href}}){{/if}}
+      - {{{message}}}{{#if href}} [`#{{id}}`]({{href}}){{/if}}
     {{/each}}
     {{#each fixes}}
-      -
-      {{{commit.subject}}}{{#each fixes}}{{#if href}} [`#{{id}}`]({{href}}){{/if}}{{/each}}
+      - {{{commit.subject}}}{{#each fixes}}{{#if href}} [`#{{id}}`]({{href}}){{/if}}{{/each}}
     {{/each}}
     {{#each commits}}
-      -
-      {{#if breaking}}**Breaking change:** {{/if}}{{{subject}}}{{#if href}} [`{{shorthash}}`]({{href}}){{/if}}
+      - {{#if breaking}}**Breaking change:** {{/if}}{{{subject}}}{{#if href}} [`{{shorthash}}`]({{href}}){{/if}}
     {{/each}}
   {{/if}}
 {{/each}}

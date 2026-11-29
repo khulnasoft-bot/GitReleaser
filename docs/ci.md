@@ -39,7 +39,7 @@ Replace `[user]` and `[project]` with the actual values.
 ## GitHub Actions
 
 To run release-git from a GitHub Action, here's an example job (fragment) to configure a Git user (to push the release
-commit), and expose the `GITHUB_TOKEN` for the GitHub Release:
+commit), and expose `NPM_TOKEN` for publishing to the npm registry and `GITHUB_TOKEN` for the GitHub Release:
 
 ```yaml
 jobs:
@@ -56,6 +56,7 @@ jobs:
       - run: npm install
       - run: npm run release
         env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
@@ -200,4 +201,5 @@ Specifically, make sure to `fetch` with the `--prune-tags` argument before relea
 [13]: https://docs.npmjs.com/using-private-packages-in-a-ci-cd-workflow
 [14]: https://circleci.com/blog/publishing-npm-packages-using-circleci-2-0/
 [15]: https://github.com/release-git/release-git#github-releases
-[16]: https://github.com/release-git/
+[16]: https://github.com/release-git/release-git#gitlab-releases
+[17]: https://github.com/release-git/release-git/issues/573

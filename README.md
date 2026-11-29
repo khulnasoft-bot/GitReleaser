@@ -60,7 +60,7 @@ You will be prompted to select the new version, and more prompts will follow bas
 
 ## Experimental: knowledge base
 
-You might want to ask your questions in the [Release It! knowledge base][14] (powered by OpenAI and [7-docs][15]). This
+You might want to ask your questions in the [Release Git! knowledge base][14] (powered by OpenAI and [7-docs][15]). This
 is an experimental knowledge base, answers may be incorrect.
 
 ## Yarn
@@ -297,7 +297,7 @@ Since v11, release-git can be extended in many, many ways. Here are some plugins
 | [@release-git-plugins/workspaces][40]      | Releases each of your projects configured workspaces                          |
 | [release-git-calver-plugin][26]            | Enables Calendar Versioning (calver) with release-git                         |
 | [@grupoboticario/news-fragments][41]       | An easy way to generate your changelog file                                   |
-| [@j-ulrich/release-it-regex-bumper][42]   | Regular expression based version read/write plugin for release-git            |
+| [@j-ulrich/release-git-regex-bumper][42]   | Regular expression based version read/write plugin for release-git            |
 
 Internally, release-git uses its own plugin architecture (for Git, GitHub, GitLab, npm).
 
@@ -372,7 +372,7 @@ environments running Node.js v14. Also see [CHANGELOG.md][67].
 [23]: ./docs/npm.md
 [24]: https://github.com/release-git/bumper
 [25]: https://github.com/release-git/conventional-changelog
-[26]: https://github.com/casmith/release-it-calver-plugin
+[26]: https://github.com/casmith/release-git-calver-plugin
 [27]: ./docs/git.md
 [28]: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases
 [29]: ./docs/github-releases.md
@@ -388,7 +388,7 @@ environments running Node.js v14. Also see [CHANGELOG.md][67].
 [39]: https://github.com/release-git-plugins/lerna-changelog
 [40]: https://github.com/release-git-plugins/workspaces
 [41]: https://github.com/grupoboticario/news-fragments
-[42]: https://github.com/j-ulrich/release-it-regex-bumper
+[42]: https://github.com/j-ulrich/release-git-regex-bumper
 [43]: https://www.npmjs.com/search?q=keywords:release-git-plugin
 [44]: ./docs/plugins.md
 [45]: ./docs/recipes/programmatic.md

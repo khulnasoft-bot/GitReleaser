@@ -6,24 +6,43 @@ commits since the latest tag.
 The [default command][1] is based on `git log ...`. This setting (`git.changelog`) can be overridden. Make sure any of
 these commands output the changelog to `stdout`.
 
+## Hide release preview output
+
+For projects with very long changelogs or noisy diffs, you can suppress the preview blocks printed during the release
+flow (changelog, changeset, and release notes) to avoid flooding the console. A single notice is printed so it is clear
+that previews were hidden. This does not affect the `--changelog` mode, which prints the changelog and exits.
+
+```json
+{
+  "quiet": true
+}
+```
+
+Or via the CLI:
+
+```bash
+release-git --quiet
+```
+
 - [GitHub and GitLab Releases][2]
 - [auto-changelog][3]
 - [Conventional Changelog][4]
 - [Keep A Changelog][5]
+- [git-cliff][6]
 
 Some projects keep their changelog in e.g. `CHANGELOG.md` or `history.md`. To auto-update this file and include this in
 the release commit, the recommended configuration is to do this in the `after:bump` hook (see example below).
 
 ## GitHub and GitLab Releases
 
-The output of `git.changelog` also serves as the release notes for the [GitHub][6] or [GitLab release][7]. To customize
+The output of `git.changelog` also serves as the release notes for the [GitHub][7] or [GitLab release][8]. To customize
 the release notes for the GitHub or GitLab release, use `github.releaseNotes` or `gitlab.releaseNotes`. Make sure any of
 these commands output the changelog to `stdout`.
 
 ## Auto-changelog
 
 For a more rich changelog (e.g. with headers, sections), a (Handlebars) template can be used to generate the changelog.
-For this, [auto-changelog][8] is a great companion to release-git:
+For this, [auto-changelog][9] is a great companion to release-git:
 
 ```json
 {
@@ -41,12 +60,12 @@ With this `git.changelog`, the changelog preview is based on the `changelog-comp
 Additionally, `hooks.after:bump` will update the `CHANGELOG.md` with each release to get included with the release
 commit. This can be omitted if the project does not keep a `CHANGELOG.md` or similar.
 
-See the [auto-changelog recipe][9] for an example setup and template.
+See the [auto-changelog recipe][10] for an example setup and template.
 
 ## Conventional Changelog
 
-If your project follows conventions, such as the [Angular commit guidelines][10], the
-[@release-git/conventional-changelog][11] plugin is useful.
+If your project follows conventions, such as the [Angular commit guidelines][11], the
+[@release-git/conventional-changelog][12] plugin is useful.
 
 ```bash
 npm install @release-git/conventional-changelog --save-dev
@@ -69,8 +88,8 @@ Additionally, it can generate a conventional changelog, and optionally update th
 
 ## Keep A Changelog
 
-If your project follows the [Keep a Changelog][12] conventions, the [@release-git/keep-a-changelog][13] plugin is
-useful. It updates the `CHANGELOG.md` file according to the convention of using human-readable items and an "Unreleased"
+If your project follows the [Keep a Changelog][13] conventions, the [@release-git/keep-a-changelog][14] plugin is useful.
+It updates the `CHANGELOG.md` file according to the convention of using human-readable items and an "Unreleased"
 section.
 
 The GitHub releases section could then be used for either a copy of this changelog, or for a log of commits
@@ -92,16 +111,25 @@ This plugin updates `CHANGELOG.md` file according to
 }
 ```
 
+## Git-cliff
+
+Git-cliff is a customizable changelog generator that follows Conventional Commit specifications. Similar to
+auto-changelog, it can be used as a companion to release-git.
+
+See the [git-cliff recipe][15] for an example setup.
+
 [1]: ../config/release-git.json
 [2]: #github-and-gitlab-releases
 [3]: #auto-changelog
 [4]: #conventional-changelog
 [5]: #keep-a-changelog
-[6]: ./github-releases.md
-[7]: ./gitlab-releases.md
-[8]: https://github.com/CookPete/auto-changelog
-[9]: ./recipes/auto-changelog.md
-[10]: https://github.com/angular/angular.js/blob/master/DEVELOPERS.md#commits
-[11]: https://github.com/release-git/conventional-changelog
-[12]: https://keepachangelog.com
-[13]: https://github.com/release-git/keep-a-changelog
+[6]: https://github.com/orhun/git-cliff
+[7]: ./github-releases.md
+[8]: ./gitlab-releases.md
+[9]: https://github.com/CookPete/auto-changelog
+[10]: ./recipes/auto-changelog.md
+[11]: https://github.com/angular/angular.js/blob/master/DEVELOPERS.md#commits
+[12]: https://github.com/release-git/conventional-changelog
+[13]: https://keepachangelog.com
+[14]: https://github.com/release-git/keep-a-changelog
+[15]: ./recipes/git-cliff.md
